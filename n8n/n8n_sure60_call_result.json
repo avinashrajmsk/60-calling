@@ -1,0 +1,94 @@
+{
+  "name": "Sure60 - Call Result to Sheet",
+  "nodes": [
+    {
+      "id": "f3258cde-b2e8-40ac-8239-d185823eb4a3",
+      "name": "Webhook Call Result",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ba19dfa0-dc81-49f0-b719-542adb6edb29",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sure60-call-result",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "7cf7dc7e-d5d9-49f5-88e5-d66d092cf195",
+      "name": "Format Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nconst hot = String(b.will_visit).toLowerCase()==='true' || b.call_type==='admission';\nreturn [{ json: {\n  Time: new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),\n  Direction: b.direction, Phone: b.phone, Name: b.name, Student: b.student_name, Parent: b.parent_name,\n  Type: b.call_type, Course: b.course_interest, Gender: b.gender, Qualification: b.qualification, City: b.city,\n  WillVisit: b.will_visit, VisitDate: b.visit_date, Jan2027Batch: b.wants_1_jan_batch,\n  Lead: hot ? 'HOT' : 'NORMAL', Summary: b.summary, Duration: b.duration, Recording: b.recording_url, RunId: b.run_id } }];"
+      }
+    },
+    {
+      "id": "25a13f08-1a32-423e-b306-8d5e72c16e87",
+      "name": "Append to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Call Result": {
+      "main": [
+        [
+          {
+            "node": "Format Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Row": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

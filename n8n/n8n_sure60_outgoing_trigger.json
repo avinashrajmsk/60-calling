@@ -1,0 +1,93 @@
+{
+  "name": "Sure60 - Outgoing Call Trigger",
+  "nodes": [
+    {
+      "id": "a5d2011d-c6e2-4dd1-b843-fb056c425a4d",
+      "name": "Webhook Start Call",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b6efd743-4099-4095-b03f-85f5e9c98c75",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sure60-start-call",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "1f378b0a-a34c-43d2-b276-1d2a807f7b84",
+      "name": "Prepare Body",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nlet p = String(b.phone || b.phone_number || '').replace(/\\D/g,'');\nif (p.length === 10) p = '+91' + p; else if (p.length === 12 && p.startsWith('91')) p = '+' + p;\nif (!p) throw new Error('phone missing');\nreturn [{ json: { phone_number: p, initial_context: { name: b.name || '', course: b.course || '', phone_number: p } } }];"
+      }
+    },
+    {
+      "id": "a813fd49-c1a8-4049-a0b2-e883a9181d1b",
+      "name": "Dograh - Place Call",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://YOUR-DOGRAH-API/api/v1/public/agent/sure60-outgoing",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "PASTE_DOGRAH_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Start Call": {
+      "main": [
+        [
+          {
+            "node": "Prepare Body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Body": {
+      "main": [
+        [
+          {
+            "node": "Dograh - Place Call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
