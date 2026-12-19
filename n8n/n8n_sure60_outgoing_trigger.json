@@ -2,7 +2,7 @@
   "name": "Sure60 - Outgoing Call Trigger",
   "nodes": [
     {
-      "id": "a5d2011d-c6e2-4dd1-b843-fb056c425a4d",
+      "id": "15d09c64-fdc2-4f3d-bf91-33c8c1bae4f7",
       "name": "Webhook Start Call",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -10,7 +10,7 @@
         0,
         0
       ],
-      "webhookId": "b6efd743-4099-4095-b03f-85f5e9c98c75",
+      "webhookId": "22f8ee57-6788-4b9e-baec-7de864117fb3",
       "parameters": {
         "httpMethod": "POST",
         "path": "sure60-start-call",
@@ -19,7 +19,7 @@
       }
     },
     {
-      "id": "1f378b0a-a34c-43d2-b276-1d2a807f7b84",
+      "id": "982364cc-b068-456a-b739-6d27badea4a4",
       "name": "Prepare Body",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -32,7 +32,7 @@
       }
     },
     {
-      "id": "a813fd49-c1a8-4049-a0b2-e883a9181d1b",
+      "id": "253ac94a-6df1-4fc9-a246-80a8ecd4ed92",
       "name": "Dograh - Place Call",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -42,7 +42,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=https://YOUR-DOGRAH-API/api/v1/public/agent/sure60-outgoing",
+        "url": "=https://YOUR-DOGRAH-API/api/v1/public/agent/workflow/PASTE_OUTGOING_AGENT_UUID",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [

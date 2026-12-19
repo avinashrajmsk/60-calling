@@ -6,7 +6,7 @@ Facilities: AC library, digital classrooms, hostel + mess (healthy, hygienic kha
 Careerwill App: har Gurukul student ko Careerwill app ke saare courses ka free access (video lectures, mock test, PDF). Maths guidance Rakesh Yadav Sir ki.
 Scholarship: meritorious students ke liye available.
 
-NAYA BATCH: 1 January 2027 se shuru. Seats limited. Registration admission ke liye zaroori.
+NAYA BATCH: 6 January 2027 se shuru. Seats limited. Registration admission ke liye zaroori.
 
 FEES (SSC aur baaki one-day exams; hostel + mess + tuition sab shamil):
 - Monthly fee: 10,900 rupaye

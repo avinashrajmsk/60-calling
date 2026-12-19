@@ -5,7 +5,6 @@ import json, pathlib, uuid
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 N8N_BASE = "https://n8n.satyamgold.com"
 RESULT_PATH = "sure60-call-result"
-TRIGGER_PATH = "sure60-outgoing"
 
 KNOWLEDGE = (ROOT / "knowledge" / "sure60_knowledge.md").read_text(encoding="utf-8")
 
@@ -34,7 +33,7 @@ EXTRACT_VARS = [
     {"name": "city", "type": "string", "prompt": "Shahar / gaon / state."},
     {"name": "will_visit", "type": "boolean", "prompt": "Kya campus visit karne ya admission lene ko tayyar hai."},
     {"name": "visit_date", "type": "string", "prompt": "Kab aayenge (tareekh/din), agar bataya."},
-    {"name": "wants_1_jan_batch", "type": "boolean", "prompt": "Kya 1 January 2027 wale naye batch mein admission lena chahta hai."},
+    {"name": "wants_new_batch", "type": "boolean", "prompt": "Kya 6 January 2027 wale naye batch mein admission lena chahta hai."},
     {"name": "summary", "type": "string", "prompt": "Call ka 1-2 line saaransh Hindi mein."},
 ]
 
@@ -44,7 +43,7 @@ def node(i, typ, x, y, data): return {"id": i, "type": typ, "position": {"x": x,
 def edge(s, t, label, cond, speech=None):
     d = {"label": label, "condition": cond}
     if speech: d["transition_speech"] = speech
-    return {"id": f"e-{s[:6]}-{t[:6]}", "source": s, "target": t, "data": d}
+    return {"id": f"e-{s[:6]}-{t[:6]}", "source": s, "target": t, "type": "custom", "animated": True, "data": d}
 
 def build(direction):
     out = direction == "outgoing"
@@ -56,7 +55,7 @@ def build(direction):
     if out:
         greeting = "Namaste {{name | ji}}! Main Aaradhya Gupta, Sure 60 Gurukul, Karnal se bol rahi hoon. Kya abhi aapse do minute baat ho sakti hai?"
         start_prompt = ("Yeh OUTGOING call hai. Tumne student/abhibhavak ko isliye call kiya kyunki unhone pehle Sure 60 Gurukul mein ruchi dikhai thi. "
-                        "Agar {{name | unka}} se baat ho rahi hai to bataao ki 1 January 2027 se naya batch shuru ho raha hai aur poocho ki kya wo SSC/Police/Banking ki taiyari ke liye Gurukul ke baare mein jaanna chahenge. "
+                        "Agar {{name | unka}} se baat ho rahi hai to bataao ki 6 January 2027 se naya batch shuru ho raha hai aur poocho ki kya wo SSC/Police/Banking ki taiyari ke liye Gurukul ke baare mein jaanna chahenge. "
                         "Agar galat number hai ya wo abhi baat nahi kar sakte, maafi maango, poocho kab call karein, aur call khatam karo. Pehle naam confirm karo.")
     else:
         greeting = "Namaste! Sure 60 Gurukul mein aapka swagat hai. Main Aaradhya Gupta bol rahi hoon. Bataiye, main aapki kya madad kar sakti hoon?"
@@ -69,7 +68,7 @@ def build(direction):
         start.update({"delayed_start": True, "delayed_start_duration": 1.5, "detect_voicemail": True})
     nodes.append(node(s, "startCall", 0, 0, start))
 
-    enquiry_prompt = ("ENQUIRY STEP: Caller ke sawaalon ke jawab do - courses, fees, hostel+mess, daily routine, campus, mobile-free rule, Careerwill app, scholarship, batch date (1 January 2027). "
+    enquiry_prompt = ("ENQUIRY STEP: Caller ke sawaalon ke jawab do - courses, fees, hostel+mess, daily routine, campus, mobile-free rule, Careerwill app, scholarship, batch date (6 January 2027). "
                       "Dheere dheere pata karo: student ka naam, kaun sa exam, ladka ya ladki (campus ke liye), padhai (10th/12th/graduation), shahar. "
                       "Fees poochne par poori fees saaf batao (monthly 10,900; admission 8,000; security 3,000 refundable; pehle mahine ka total 21,900 jisme 2,000 registration shamil hai; dusre mahine se sirf 10,900). "
                       "Rasta poochne par campus ke hisaab se batao; Karnal (Doon Valley) ke liye train wala rasta zaroor batao. "
@@ -79,7 +78,7 @@ def build(direction):
                                                   "add_global_prompt": True, "wait_for_user_response": True, **ext}))
 
     adm_prompt = ("ADMISSION STEP: Admission process bataao: (1) registration form online/offline, (2) counselling aur orientation, (3) 2,000 registration fee dekar seat confirm (yeh non-refundable hai), "
-                  "baaki 19,900 admission ke samay. Seats limited hain aur registration zaroori hai. Naya batch 1 January 2027 se. "
+                  "baaki 19,900 admission ke samay. Seats limited hain aur registration zaroori hai. Naya batch 6 January 2027 se. "
                   "Poochho: student ka naam, ladka/ladki, kaun sa batch (Foundation ya Selection), kab aa sakte hain. Phir bolo ki admission team 7289007777 ya 7289003333 par confirm karegi. "
                   "Campus par aate samay ki cheezein batao: Maths - Rakesh Yadav ki book, English - Neetu Singh Vol-1, 6 rough register, 6 regular register, 10 pen, chadar, takiya (optional), kambal, All Out, hand wash, alarm clock, sanitizer, balti aur mug, thali-glass-chamach, Aadhar card aur 2 passport size photo. "
                   "Yaad dilao ki Gurukul mein mobile allowed nahi hai. Agar train se aa rahe hain to Karnal station se platform 1 se nikalkar e-rickshaw se Doon Valley gate number 1 jane ko bolein.")
@@ -107,13 +106,11 @@ def build(direction):
             "city": "{{gathered_context.city}}",
             "will_visit": "{{gathered_context.will_visit}}",
             "visit_date": "{{gathered_context.visit_date}}",
-            "wants_1_jan_batch": "{{gathered_context.wants_1_jan_batch}}",
+            "wants_new_batch": "{{gathered_context.wants_new_batch}}",
             "summary": "{{gathered_context.summary}}",
             "duration": "{{cost_info.call_duration_seconds}}",
             "recording_url": "{{recording_url}}",
             "transcript_url": "{{transcript_url}}"}}))
-    if out:
-        nodes.append(node(nid(), "trigger", -400, 250, {"name": "API Trigger (n8n)", "enabled": True, "trigger_path": TRIGGER_PATH}))
 
     edges += [
         edge(s, a1, "Baat karna chahta hai", "Caller sahi vyakti hai aur baat karne/jaankari lene ko taiyar hai, ya usne koi sawaal pooch liya."),
@@ -152,7 +149,7 @@ trig = n8n("Sure60 - Outgoing Call Trigger", [
         "if (!p) throw new Error('phone missing');\n"
         "return [{ json: { phone_number: p, initial_context: { name: b.name || '', course: b.course || '', phone_number: p } } }];"}},
     {"id": nid(), "name": "Dograh - Place Call", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [480, 0],
-     "parameters": {"method": "POST", "url": f"=https://YOUR-DOGRAH-API/api/v1/public/agent/{TRIGGER_PATH}",
+     "parameters": {"method": "POST", "url": "=https://YOUR-DOGRAH-API/api/v1/public/agent/workflow/PASTE_OUTGOING_AGENT_UUID",
         "sendHeaders": True, "headerParameters": {"parameters": [{"name": "X-API-Key", "value": "PASTE_DOGRAH_API_KEY"}]},
         "sendBody": True, "specifyBody": "json", "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {"allowUnauthorizedCerts": True}}},
@@ -172,7 +169,7 @@ res = n8n("Sure60 - Call Result to Sheet", [
         "  Time: new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),\n"
         "  Direction: b.direction, Phone: b.phone, Name: b.name, Student: b.student_name, Parent: b.parent_name,\n"
         "  Type: b.call_type, Course: b.course_interest, Gender: b.gender, Qualification: b.qualification, City: b.city,\n"
-        "  WillVisit: b.will_visit, VisitDate: b.visit_date, Jan2027Batch: b.wants_1_jan_batch,\n"
+        "  WillVisit: b.will_visit, VisitDate: b.visit_date, NewBatch: b.wants_new_batch,\n"
         "  Lead: hot ? 'HOT' : 'NORMAL', Summary: b.summary, Duration: b.duration, Recording: b.recording_url, RunId: b.run_id } }];"}},
     {"id": nid(), "name": "Append to Google Sheet", "type": "n8n-nodes-base.googleSheets", "typeVersion": 4.5, "position": [480, 0],
      "parameters": {"operation": "append",

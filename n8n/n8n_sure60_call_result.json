@@ -2,7 +2,7 @@
   "name": "Sure60 - Call Result to Sheet",
   "nodes": [
     {
-      "id": "f3258cde-b2e8-40ac-8239-d185823eb4a3",
+      "id": "888a94c9-1efc-44cc-8462-80235f73fe65",
       "name": "Webhook Call Result",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -10,7 +10,7 @@
         0,
         0
       ],
-      "webhookId": "ba19dfa0-dc81-49f0-b719-542adb6edb29",
+      "webhookId": "508aa21b-55ab-4178-9e73-327b307b8e11",
       "parameters": {
         "httpMethod": "POST",
         "path": "sure60-call-result",
@@ -19,7 +19,7 @@
       }
     },
     {
-      "id": "7cf7dc7e-d5d9-49f5-88e5-d66d092cf195",
+      "id": "89444e4f-b835-4a1b-b96e-9d09400a013d",
       "name": "Format Row",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -28,11 +28,11 @@
         0
       ],
       "parameters": {
-        "jsCode": "const b = $input.first().json.body || $input.first().json;\nconst hot = String(b.will_visit).toLowerCase()==='true' || b.call_type==='admission';\nreturn [{ json: {\n  Time: new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),\n  Direction: b.direction, Phone: b.phone, Name: b.name, Student: b.student_name, Parent: b.parent_name,\n  Type: b.call_type, Course: b.course_interest, Gender: b.gender, Qualification: b.qualification, City: b.city,\n  WillVisit: b.will_visit, VisitDate: b.visit_date, Jan2027Batch: b.wants_1_jan_batch,\n  Lead: hot ? 'HOT' : 'NORMAL', Summary: b.summary, Duration: b.duration, Recording: b.recording_url, RunId: b.run_id } }];"
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nconst hot = String(b.will_visit).toLowerCase()==='true' || b.call_type==='admission';\nreturn [{ json: {\n  Time: new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),\n  Direction: b.direction, Phone: b.phone, Name: b.name, Student: b.student_name, Parent: b.parent_name,\n  Type: b.call_type, Course: b.course_interest, Gender: b.gender, Qualification: b.qualification, City: b.city,\n  WillVisit: b.will_visit, VisitDate: b.visit_date, NewBatch: b.wants_new_batch,\n  Lead: hot ? 'HOT' : 'NORMAL', Summary: b.summary, Duration: b.duration, Recording: b.recording_url, RunId: b.run_id } }];"
       }
     },
     {
-      "id": "25a13f08-1a32-423e-b306-8d5e72c16e87",
+      "id": "e16667cc-d228-4ef6-9091-b24cfa60336e",
       "name": "Append to Google Sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
